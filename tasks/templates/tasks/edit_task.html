@@ -1,0 +1,90 @@
+
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Task | TaskFlow</title>
+    <link rel="stylesheet" href="{% static 'tasks/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <header class="header">
+        <h2><span class="logo">T</span> TaskFlow</h2>
+        <p>Your personal workspace</p>
+    </header>
+
+    <section class="add-section">
+        <p class="small-heading">UPDATE YOUR WORK</p>
+        <h2>Edit your task</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Task name</label>
+            <input type="text"
+                   name="title"
+                   value="{{ task.title }}"
+                   required>
+
+            <label>Description</label>
+            <textarea name="description">{{ task.description }}</textarea>
+
+            <label>Priority</label>
+
+<select name="priority">
+    <option value="Low">Low</option>
+    <option value="Medium">Medium</option>
+    <option value="High">High</option>
+</select>
+
+
+            <label>Due date</label>
+<label>Category</label>
+
+<select name="category">
+    <option value="Study"
+        {% if task.category == 'Study' %}selected{% endif %}>
+        Study
+    </option>
+
+    <option value="Work"
+        {% if task.category == 'Work' %}selected{% endif %}>
+        Work
+    </option>
+
+    <option value="Personal"
+        {% if task.category == 'Personal' %}selected{% endif %}>
+        Personal
+    </option>
+
+    <option value="Health"
+        {% if task.category == 'Health' %}selected{% endif %}>
+        Health
+    </option>
+
+    <option value="Other"
+        {% if task.category == 'Other' %}selected{% endif %}>
+        Other
+    </option>
+</select>
+
+            <input type="date"
+                   name="due_date"
+                   value="{{ task.due_date|date:'Y-m-d' }}">
+
+            <button type="submit">Update Task</button>
+        </form>
+
+        <a class="back" href="/">Back to TaskFlow</a>
+    </section>
+
+</div>
+
+</body>
+</html>

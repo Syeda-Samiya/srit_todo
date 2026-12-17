@@ -1,0 +1,313 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Your Personal Space</title>
+    <link rel="stylesheet" href="{% static 'tasks/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+     <!-- header -->
+<header class="header">
+    <h2><span class="logo">T</span> TaskFlow</h2>
+
+    <p>Your personal workspace</p>
+
+    <div class="user-info">
+        <span>Welcome, {{ request.user.username }}!</span>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+    </div>
+</header>
+
+    <!-- Welcome Section -->
+    <section class="welcome">
+        <p class="small-heading">YOUR PERSONAL SPACE</p>
+        <h1>Make room for<br>
+            <span>what matters.</span>
+        </h1>
+        <p>Plan your day, keep your focus, and enjoy the small wins.</p>
+    </section>
+
+    <!-- Main Section -->
+    <div class="main-content">
+
+<!-- TASK STATISTICS -->
+
+<div class="statistics">
+
+    <div class="stat-card">
+        <h3>Total Tasks</h3>
+        <h1>{{ total_tasks }}</h1>
+    </div>
+
+    <div class="stat-card">
+        <h3>Completed</h3>
+        <h1>{{ completed_tasks }}</h1>
+    </div>
+
+    <div class="stat-card">
+        <h3>Pending</h3>
+        <h1>{{ pending_tasks }}</h1>
+    </div>
+
+</div>
+<div class="progress-section">
+    <h3>Task Completion</h3>
+
+    <div class="progress-bar">
+        <div class="progress-fill"
+             style="width: {% if total_tasks > 0 %}{% widthratio completed_tasks total_tasks 100 %}{% else %}0{% endif %}%;">
+        </div>
+    </div>
+
+    <p>{{ completed_tasks }} of {{ total_tasks }} tasks completed</p>
+</div>
+        <!-- Add Task Form -->
+        <section class="add-section">
+
+            <p class="small-heading">START HERE</p>
+            <h2>Add a task</h2>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <input type="text"
+                       name="title"
+                       placeholder="What needs to get done?"
+                       required>
+
+                <textarea name="description"
+                          placeholder="Add a note (optional)"></textarea>
+
+                <label>Priority</label>
+
+                <select name="priority">
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                </select>
+
+<label>Category</label>
+
+<select name="category">
+    <option value="Study">Study</option>
+    <option value="Work">Work</option>
+    <option value="Personal" selected>Personal</option>
+    <option value="Health">Health</option>
+    <option value="Other">Other</option>
+</select>
+
+
+                <label>Due date</label>
+
+                <input type="date" name="due_date">
+
+                <button type="submit">+ Add task</button>
+
+            </form>
+
+        </section>
+
+        <!-- Task List -->
+        <section class="list-section">
+
+            <p class="small-heading">YOUR WORK IN PROGRESS</p>
+            <h2>The list</h2>
+
+<form method="GET" class="filter-form">
+
+    <input type="text"
+           name="search"
+           placeholder="Search your tasks..."
+           value="{{ search }}">
+
+    <select name="priority">
+        <option value="">All Priorities</option>
+        <option value="High"
+            {% if selected_priority == 'High' %}selected{% endif %}>
+            High
+        </option>
+        <option value="Medium"
+            {% if selected_priority == 'Medium' %}selected{% endif %}>
+            Medium
+        </option>
+        <option value="Low"
+            {% if selected_priority == 'Low' %}selected{% endif %}>
+            Low
+        </option>
+    </select>
+
+<select name="category">
+    <option value="">All Categories</option>
+
+    <option value="Study"
+        {% if selected_category == 'Study' %}selected{% endif %}>
+        Study
+    </option>
+
+    <option value="Work"
+        {% if selected_category == 'Work' %}selected{% endif %}>
+        Work
+    </option>
+
+    <option value="Personal"
+        {% if selected_category == 'Personal' %}selected{% endif %}>
+        Personal
+    </option>
+
+    <option value="Health"
+        {% if selected_category == 'Health' %}selected{% endif %}>
+        Health
+    </option>
+
+    <option value="Other"
+        {% if selected_category == 'Other' %}selected{% endif %}>
+        Other
+    </option>
+</select>
+
+    <select name="status">
+        <option value="">All Tasks</option>
+        <option value="completed"
+            {% if selected_status == 'completed' %}selected{% endif %}>
+            Completed
+        </option>
+        <option value="pending"
+            {% if selected_status == 'pending' %}selected{% endif %}>
+            Pending
+        </option>
+    </select>
+<select name="sort">
+    <option value="">Default Sorting</option>
+
+    <option value="oldest"
+        {% if selected_sort == 'oldest' %}selected{% endif %}>
+        Oldest First
+    </option>
+
+    <option value="due_soon"
+        {% if selected_sort == 'due_soon' %}selected{% endif %}>
+        Due Date: Earliest
+    </option>
+
+    <option value="due_later"
+        {% if selected_sort == 'due_later' %}selected{% endif %}>
+        Due Date: Latest
+    </option>
+
+    <option value="priority"
+        {% if selected_sort == 'priority' %}selected{% endif %}>
+        Highest Priority
+    </option>
+</select>
+
+
+    <button type="submit">Search / Filter</button>
+
+    <a href="/" class="back">Clear Filters</a>
+
+</form>
+
+            {% for task in tasks %}
+
+                <div class="task-card">
+
+                    <div class="task-info">
+
+                        <h3>{{ task.title }}</h3>
+
+                        <p>{{ task.description }}</p>
+<div class="task-badges">
+
+    <div class="task-badges-left">
+
+        <span class="category">
+            {{ task.category }}
+        </span>
+
+        <span class="priority priority-{{ task.priority|lower }}">
+            {{ task.priority }}
+        </span>
+
+    </div>
+
+    {% if task.is_overdue %}
+        <span class="overdue">Overdue</span>
+    {% endif %}
+
+</div>
+                        
+                        {% if task.due_date %}
+                            <p>Due: {{ task.due_date|date:"M d, Y" }}</p>
+                        {% endif %}
+
+                        {% if task.completed %}
+                            <p class="completed">Completed</p>
+                        {% else %}
+                            <p class="pending">Pending</p>
+                        {% endif %}
+
+                    </div>
+
+<div class="task-actions">
+
+    <!-- COMPLETE OR UNDO BUTTON -->
+    <form method="POST" action="{% url 'complete_task' task.id %}">
+        {% csrf_token %}
+
+        <button type="submit">
+            {% if task.completed %}
+                Undo
+            {% else %}
+                Complete
+            {% endif %}
+        </button>
+    </form>
+
+    <!-- EDIT LINK -->
+    <a href="{% url 'edit_task' task.id %}">
+        Edit
+    </a>
+
+    <!-- DELETE BUTTON -->
+    <form method="POST" action="{% url 'delete_task' task.id %}">
+        {% csrf_token %}
+
+        <button type="submit">
+            Delete
+        </button>
+    </form>
+
+</div>
+
+                </div>
+
+            {% empty %}
+
+                <p>No tasks yet. Add your first task!</p>
+
+            {% endfor %}
+
+        </section>
+
+    </div>
+
+    <footer>
+        Made with care using TaskFlow.
+    </footer>
+
+</div>
+
+</body>
+</html>
+

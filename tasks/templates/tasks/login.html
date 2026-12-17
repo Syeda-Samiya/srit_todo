@@ -1,0 +1,52 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Login</title>
+
+    <link rel="stylesheet" href="{% static 'tasks/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <section class="add-section">
+
+        <p class="small-heading">WELCOME BACK</p>
+
+        <h2>Login to TaskFlow</h2>
+
+        {% if form.errors %}
+            <p style="color:red;">Invalid username or password.</p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Username</label>
+            {{ form.username }}
+
+            <label>Password</label>
+            {{ form.password }}
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <p>Don't have an account?
+            <a href="{% url 'register' %}">Register</a>
+        </p>
+
+    </section>
+
+</div>
+
+</body>
+</html>
+
+
